@@ -42,7 +42,7 @@ class TicketStatsOverview extends StatsOverviewWidget
             'total' => ['label' => 'Total Pengaduan', 'desc' => 'Seluruh tiket masuk', 'icon' => 'heroicon-m-ticket', 'color' => 'primary', 'status' => null, 'count' => $totalCount],
             'pending' => ['label' => 'Tiket Pending', 'desc' => 'Menunggu verifikasi admin', 'icon' => 'heroicon-m-clock', 'color' => 'warning', 'status' => 'pending', 'count' => (int) ($countsByStatus['pending'] ?? 0)],
             'diterima' => ['label' => 'Tiket Diterima', 'desc' => 'Disetujui & masuk antrean', 'icon' => 'heroicon-m-inbox-arrow-down', 'color' => 'primary', 'status' => 'diterima', 'count' => (int) ($countsByStatus['diterima'] ?? 0)],
-            'diproses' => ['label' => 'Tiket Diproses', 'desc' => 'Sedang ditangani teknisi', 'icon' => 'heroicon-m-arrow-path', 'color' => 'info', 'status' => 'diproses', 'count' => (int) ($countsByStatus['diproses'] ?? 0)],
+            'diproses' => ['label' => 'Tiket Diproses', 'desc' => 'Sedang ditangani Tim TI', 'icon' => 'heroicon-m-arrow-path', 'color' => 'info', 'status' => 'diproses', 'count' => (int) ($countsByStatus['diproses'] ?? 0)],
             'selesai' => ['label' => 'Tiket Selesai', 'desc' => 'Kendala berhasil tuntas', 'icon' => 'heroicon-m-check-circle', 'color' => 'success', 'status' => 'selesai', 'count' => (int) ($countsByStatus['selesai'] ?? 0)],
             'ditolak' => ['label' => 'Tiket Ditolak', 'desc' => 'Permohonan dibatalkan', 'icon' => 'heroicon-m-x-circle', 'color' => 'danger', 'status' => 'ditolak', 'count' => (int) ($countsByStatus['ditolak'] ?? 0)],
         ];

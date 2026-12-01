@@ -797,6 +797,7 @@ class HelpdeskTest extends TestCase
             ->assertSee('Total Pengaduan')
             ->assertSee('Tiket Pending')
             ->assertSee('Tiket Diproses')
+            ->assertSee('Sedang ditangani Tim TI')
             ->assertSee('Tiket Selesai')
             ->assertSee('Tiket Ditolak');
     }
