@@ -20,6 +20,9 @@ class TicketChatService
         if ($ticket->user_id !== auth()->id() && !auth()->user()->isAdmin()) {
             abort(403, 'Akses ditolak.');
         }
+        if ($ticket->isResolutionLockedFor($request->user())) {
+            abort(403, 'Harap isi survei kepuasan layanan terlebih dahulu.');
+        }
         $hasAnyFile = $request->hasFile('attachment') || $request->hasFile('attachments');
         $validated = $request->validate([
             'response_text' => [$hasAnyFile ? 'nullable' : 'required', 'string'],
@@ -81,6 +84,9 @@ class TicketChatService
     {
         if ($ticket->user_id !== auth()->id() && !auth()->user()->isAdmin()) {
             abort(403, 'Akses ditolak.');
+        }
+        if ($ticket->isResolutionLockedFor($request->user())) {
+            abort(403, 'Harap isi survei kepuasan layanan terlebih dahulu untuk mengakses jawaban aduan.');
         }
         $afterId = (int) $request->query('after_id', 0);
         $currentUserId = (int) auth()->id();

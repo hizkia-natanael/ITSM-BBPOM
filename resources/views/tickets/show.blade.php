@@ -70,9 +70,17 @@
                 <!-- Unified Enterprise Specification Card (Seluruh 12 Katalog Layanan Terpadu) -->
                 <x-ticket-specification-card :ticket="$ticket" />
 
-                <!-- Percakapan WhatsApp Style -->
+                <!-- Percakapan WhatsApp Style / Frosted Resolution Gate -->
                 <div class="print:hidden">
-                    <x-ticket-conversation-stream :ticket="$ticket" />
+                    @if(!empty($isResolutionLocked))
+                        <x-tickets.survey.resolution-locked-card
+                            :ticket="$ticket"
+                            :response-count="$lockedResponseSummary['responses'] ?? 0"
+                            :attachment-count="$lockedResponseSummary['attachments'] ?? 0"
+                        />
+                    @else
+                        <x-ticket-conversation-stream :ticket="$ticket" />
+                    @endif
                 </div>
             </div>
 

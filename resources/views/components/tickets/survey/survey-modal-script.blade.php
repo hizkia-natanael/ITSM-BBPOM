@@ -1,9 +1,19 @@
 <script>
     (function() {
-        function createSurveyData() {
+        function createSurveyData(config) {
+            var cfg = config || {};
             return {
-                open: false,
+                open: Boolean(cfg.autoOpen),
                 isSubmitting: false,
+                init() {
+                    if (this.open) {
+                        document.body.classList.add('overflow-hidden');
+                    }
+                },
+                actionUrl: cfg.actionUrl || '',
+                ticketNumber: cfg.ticketNumber || '',
+                ticketSubject: cfg.ticketSubject || '',
+                redirectTo: cfg.redirectTo || 'tickets.show',
                 ratings: {
                     speed_rating: 5,
                     quality_rating: 5,
@@ -58,7 +68,19 @@
                               Number(this.ratings.system_rating);
                     return (sum / 4).toFixed(1);
                 },
-                openModal() {
+                resetRatings() {
+                    this.ratings = { speed_rating: 5, quality_rating: 5, communication_rating: 5, system_rating: 5 };
+                    this.hoverRatings = { speed_rating: 0, quality_rating: 0, communication_rating: 0, system_rating: 0 };
+                    this.isSubmitting = false;
+                },
+                openModal(detail) {
+                    if (detail && detail.actionUrl) {
+                        this.actionUrl = detail.actionUrl;
+                        this.ticketNumber = detail.ticketNumber || '';
+                        this.ticketSubject = detail.ticketSubject || '';
+                        this.redirectTo = detail.redirectTo || this.redirectTo;
+                    }
+                    this.resetRatings();
                     this.open = true;
                     document.body.classList.add('overflow-hidden');
                 },
@@ -70,6 +92,16 @@
         }
 
         window.ticketSurveyData = createSurveyData;
+
+        window.openTicketSurveyModal = function(el) {
+            var detail = el && el.dataset ? {
+                actionUrl: el.dataset.actionUrl || '',
+                ticketNumber: el.dataset.ticketNumber || '',
+                ticketSubject: el.dataset.ticketSubject || '',
+                redirectTo: el.dataset.redirectTo || 'tickets.show'
+            } : {};
+            window.dispatchEvent(new CustomEvent('open-survey-modal', { detail: detail }));
+        };
 
         if (window.Alpine) {
             window.Alpine.data('ticketSurveyData', createSurveyData);

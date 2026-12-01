@@ -98,4 +98,13 @@ class Ticket extends Model
             && (int) $this->user_id === (int) $user->id
             && !$this->isRated();
     }
+
+    public function isResolutionLockedFor(?User $user): bool
+    {
+        if (!$user || $user->isAdmin() || $user->isKetuaTim()) {
+            return false;
+        }
+
+        return $this->canBeRatedByUser($user);
+    }
 }

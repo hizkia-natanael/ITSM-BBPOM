@@ -46,6 +46,9 @@ class TicketAttachmentService
     public function downloadResponseAttachment(Request $request, Ticket $ticket, TicketResponseAttachment $attachment)
     {
         $this->authorizeTicketAccess($ticket, 'Anda tidak memiliki hak akses untuk mengunduh berkas tanggapan tiket ini.');
+        if ($ticket->isResolutionLockedFor(auth()->user())) {
+            abort(403, 'Harap isi survei kepuasan layanan terlebih dahulu untuk mengunduh berkas hasil aduan.');
+        }
         if ((int) $attachment->ticketResponse?->ticket_id !== (int) $ticket->id) {
             abort(404, 'Berkas lampiran tidak cocok dengan nomor tiket.');
         }

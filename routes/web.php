@@ -79,7 +79,6 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureUserIsAdmin::class])->pref
     Route::post('/notifications/read-item', [\App\Http\Controllers\Admin\PushNotificationController::class, 'markItemRead'])->name('notifications.read-item');
     Route::post('/notifications/read-all', [\App\Http\Controllers\Admin\PushNotificationController::class, 'markAllRead'])->name('notifications.read-all');
     Route::post('/tickets/{ticket}/claim', [\App\Http\Controllers\Admin\PushNotificationController::class, 'claimTicket'])->name('tickets.claim');
-    Route::get('/tickets/export', [\App\Http\Controllers\Admin\TicketExportController::class, 'export'])->name('tickets.export');
 
     // Fitur Khusus Admin: Backup Database & Google Drive
     Route::get('/backup-hub', [\App\Http\Controllers\Admin\BackupController::class, 'index'])->name('backup.index');
@@ -91,6 +90,11 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureUserIsAdmin::class])->pref
     Route::post('/backup/google/disconnect', [\App\Http\Controllers\Admin\BackupController::class, 'googleDisconnect'])->name('backup.google.disconnect');
     Route::get('/backup/{backup}/download', [\App\Http\Controllers\Admin\BackupController::class, 'download'])->name('backup.download');
     Route::delete('/backup/{backup}', [\App\Http\Controllers\Admin\BackupController::class, 'destroy'])->name('backup.destroy');
+});
+
+// Ekspor Rekapitulasi Aduan ELITE (Admin & Ketua Tim)
+Route::middleware(['auth', \App\Http\Middleware\EnsureUserIsAdminOrKetuaTim::class])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/tickets/export', [\App\Http\Controllers\Admin\TicketExportController::class, 'export'])->name('tickets.export');
 });
 
 require __DIR__.'/auth.php';

@@ -18,7 +18,7 @@ class StoreSatisfactionSurveyRequest extends FormRequest
             'quality_rating' => ['required', 'integer', 'between:1,5'],
             'communication_rating' => ['required', 'integer', 'between:1,5'],
             'system_rating' => ['required', 'integer', 'between:1,5'],
-            'feedback' => ['nullable', 'string', 'max:1000'],
+            'feedback' => ['required', 'string', 'max:1000'],
         ];
     }
 
@@ -33,6 +33,8 @@ class StoreSatisfactionSurveyRequest extends FormRequest
             'quality_rating.between' => 'Rating kualitas harus bernilai 1 sampai 5.',
             'communication_rating.between' => 'Rating komunikasi harus bernilai 1 sampai 5.',
             'system_rating.between' => 'Rating sistem harus bernilai 1 sampai 5.',
+            'feedback.required' => 'Saran, masukan, atau apresiasi wajib diisi.',
+            'feedback.string' => 'Saran, masukan, atau apresiasi harus berupa teks.',
             'feedback.max' => 'Kritik dan saran maksimal 1000 karakter.',
         ];
     }

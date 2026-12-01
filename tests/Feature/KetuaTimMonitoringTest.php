@@ -128,4 +128,50 @@ class KetuaTimMonitoringTest extends TestCase
             ->get(route('tickets.attachments.item', ['ticket' => $ticket, 'attachment' => $attachment, 'inline' => 1]))
             ->assertForbidden();
     }
+
+    public function test_dashboard_stats_cards_link_to_filtered_tickets_list(): void
+    {
+        $ketua = User::factory()->create(['role' => 'ketua_tim']);
+        $user = User::factory()->create(['role' => 'user']);
+        $category = Category::firstOrCreate(['slug' => 'aplikasi'], ['name' => 'Aplikasi']);
+
+        $diterimaTicket = Ticket::create([
+            'ticket_number' => 'TIK-STAT-DITERIMA',
+            'user_id' => $user->id,
+            'category_id' => $category->id,
+            'subject' => 'Tiket Masih Diterima',
+            'description' => 'Menunggu diproses',
+            'status' => 'diterima',
+        ]);
+
+        $selesaiTicket = Ticket::create([
+            'ticket_number' => 'TIK-STAT-SELESAI',
+            'user_id' => $user->id,
+            'category_id' => $category->id,
+            'subject' => 'Tiket Sudah Selesai',
+            'description' => 'Sudah tuntas',
+            'status' => 'selesai',
+        ]);
+
+        $dashboard = $this->actingAs($ketua)->get('/admin')->assertOk();
+        $dashboard->assertSee('bbpom-clickable-stat');
+        $dashboard->assertSee(\App\Filament\Resources\Tickets\TicketResource::getUrl('index'), false);
+        foreach (['pending', 'diterima', 'diproses', 'selesai', 'ditolak'] as $status) {
+            $expectedUrl = \App\Filament\Resources\Tickets\TicketResource::getUrl('index', [
+                'filters' => ['status' => ['value' => $status]],
+            ]);
+            $dashboard->assertSee($expectedUrl);
+        }
+
+        // Navigating to the Diterima stat card URL filters the tickets table accurately
+        $diterimaUrl = \App\Filament\Resources\Tickets\TicketResource::getUrl('index', [
+            'filters' => ['status' => ['value' => 'diterima']],
+        ]);
+
+        $this->actingAs($ketua)
+            ->get($diterimaUrl)
+            ->assertOk()
+            ->assertSee($diterimaTicket->ticket_number)
+            ->assertDontSee($selesaiTicket->ticket_number);
+    }
 }

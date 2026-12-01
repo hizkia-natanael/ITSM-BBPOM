@@ -538,5 +538,66 @@ class TicketExportTest extends TestCase
         $this->assertSame(1, $sheet->getCell('A11')->getValue());
         $this->assertSame($ticket->ticket_number, $sheet->getCell('B11')->getValue());
     }
+
+    public function test_ketua_tim_can_visit_tickets_index_and_export_pdf_and_excel_like_admin(): void
+    {
+        $ketuaTim = User::factory()->create([
+            'name' => 'Ketua Tim Pengawasan TIK',
+            'email' => 'ketua_export_' . uniqid() . '@bbpom.go.id',
+            'nip' => '198001012010011001',
+            'role' => 'ketua_tim',
+        ]);
+
+        Ticket::create([
+            'user_id' => $this->regularUser->id,
+            'service_key' => 'srikandi',
+            'category_id' => 2,
+            'subject' => 'Kendala Penomoran Srikandi',
+            'description' => 'Mohon bantuan pengecekan nomor surat.',
+            'status' => 'pending',
+        ]);
+
+        // 1. Dapat mengakses halaman daftar pengaduan & melihat tombol Ekspor Rekapitulasi Aduan
+        $this->actingAs($ketuaTim)
+            ->get('/admin/tickets')
+            ->assertOk()
+            ->assertSee('Ekspor Rekapitulasi Aduan');
+
+        // 2. Dapat memicu action export pada Filament ListTickets tanpa error
+        Livewire::actingAs($ketuaTim)
+            ->test(ListTickets::class)
+            ->assertActionExists('export')
+            ->callAction('export', [
+                'format' => 'pdf',
+                'category' => 'all',
+                'period_type' => 'all',
+                'status' => 'all',
+                'handled_by' => 'all',
+            ])
+            ->assertHasNoActionErrors();
+
+        // 3. Dapat mengunduh rekapitulasi format PDF
+        $pdfResponse = $this->actingAs($ketuaTim)->get(route('admin.tickets.export', [
+            'format' => 'pdf',
+            'category' => 'all',
+            'period_type' => 'all',
+        ]));
+        $pdfResponse->assertOk();
+        $this->assertStringContainsString('application/pdf', (string) $pdfResponse->headers->get('Content-Type'));
+        $this->assertStringContainsString('.pdf', (string) $pdfResponse->headers->get('Content-Disposition'));
+
+        // 4. Dapat mengunduh rekapitulasi format Excel
+        $excelResponse = $this->actingAs($ketuaTim)->get(route('admin.tickets.export', [
+            'format' => 'excel',
+            'category' => 'all',
+            'period_type' => 'all',
+        ]));
+        $excelResponse->assertOk();
+        $this->assertStringContainsString(
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            (string) $excelResponse->headers->get('Content-Type')
+        );
+        $this->assertStringContainsString('.xlsx', (string) $excelResponse->headers->get('Content-Disposition'));
+    }
 }
 

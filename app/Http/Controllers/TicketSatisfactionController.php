@@ -5,8 +5,8 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreSatisfactionSurveyRequest;
 use App\Models\Ticket;
 use App\Services\Satisfaction\SatisfactionSurveyService;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 
 class TicketSatisfactionController extends Controller
 {
@@ -22,15 +22,20 @@ class TicketSatisfactionController extends Controller
             $request->validated()
         );
 
+        $message = 'Terima kasih atas penilaian Anda! Jawaban dan hasil penanganan aduan kini terbuka.';
+
         if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => 'Terima kasih atas penilaian dan ulasan layanan yang Anda berikan.',
+                'message' => $message,
                 'survey' => $survey,
             ]);
         }
 
-        return redirect()->route('tickets.show', $ticket)
-            ->with('success', 'Terima kasih atas penilaian dan ulasan layanan yang Anda berikan.');
+        if ($request->input('redirect_to') === 'dashboard') {
+            return redirect()->route('dashboard')->with('success', $message);
+        }
+
+        return redirect()->route('tickets.show', $ticket)->with('success', $message);
     }
 }

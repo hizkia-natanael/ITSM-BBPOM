@@ -4,8 +4,8 @@
     <x-tickets.survey.survey-modal-script />
 
     <div
-        x-data="ticketSurveyData()"
-        @open-survey-modal.window="openModal()"
+        x-data="ticketSurveyData({ actionUrl: '{{ route('tickets.rating.store', $ticket) }}', ticketNumber: '{{ $ticket->ticket_number }}', redirectTo: 'tickets.show', autoOpen: {{ $errors->has('feedback') ? 'true' : 'false' }} })"
+        @open-survey-modal.window="openModal($event.detail)"
         @keydown.escape.window="closeModal()"
         class="relative"
     >
