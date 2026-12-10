@@ -33,7 +33,7 @@ class TicketExcelSignatureStyler
             ->getStyle('J' . ($sig + 6))->applyFromArray(['font' => ['size' => 8.5, 'color' => ['rgb' => '64748B']]]);
 
         $audit = $sig + 8;
-        $sheet->mergeCells("A{$audit}:M{$audit}");
+        $sheet->mergeCells("A{$audit}:N{$audit}");
         $sheet->setCellValue("A{$audit}", "Dokumen ini digenerate secara otomatis oleh Sistem Manajemen Layanan TI (ITSM) BBPOM Semarang • Rekapitulasi Resmi Layanan");
         $sheet->getStyle("A{$audit}")->applyFromArray([
             'font' => ['italic' => true, 'size' => 8, 'color' => ['rgb' => '94A3B8']],

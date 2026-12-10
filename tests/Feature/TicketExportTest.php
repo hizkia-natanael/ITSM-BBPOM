@@ -496,9 +496,9 @@ class TicketExportTest extends TestCase
         $spreadsheet = $excelService->generate($result['tickets'], $result['summary']);
         $sheet = $spreadsheet->getActiveSheet();
 
-        // Merged header in B1:M3
+        // Merged header in B1:N3
         $this->assertTrue($sheet->getCell('B1')->isMergeRangeValueCell());
-        $this->assertArrayHasKey('B1:M3', $sheet->getMergeCells());
+        $this->assertArrayHasKey('B1:N3', $sheet->getMergeCells());
 
         // Header text check
         $headerValue = (string) $sheet->getCell('B1')->getValue();
@@ -519,7 +519,7 @@ class TicketExportTest extends TestCase
         // Ensure removed items are NOT present in Sheet 1
         $allCellValues = [];
         foreach ($sheet->getRowIterator(1, 10) as $row) {
-            foreach ($row->getCellIterator('A', 'M') as $cell) {
+            foreach ($row->getCellIterator('A', 'N') as $cell) {
                 $allCellValues[] = (string) $cell->getValue();
             }
         }
@@ -532,7 +532,9 @@ class TicketExportTest extends TestCase
         // Ensure table header is on row 10
         $this->assertSame('No', $sheet->getCell('A10')->getValue());
         $this->assertSame('No. Tiket', $sheet->getCell('B10')->getValue());
-        $this->assertSame('Status Aduan', $sheet->getCell('L10')->getValue());
+        $this->assertSame('Waktu Masuk', $sheet->getCell('C10')->getValue());
+        $this->assertSame('Waktu Selesai', $sheet->getCell('D10')->getValue());
+        $this->assertSame('Status Aduan', $sheet->getCell('M10')->getValue());
 
         // Ensure data starts on row 11
         $this->assertSame(1, $sheet->getCell('A11')->getValue());

@@ -29,7 +29,7 @@ class TicketExcelHeaderStyler
             $drawing->setWorksheet($sheet);
         }
 
-        $sheet->mergeCells('B1:M3');
+        $sheet->mergeCells('B1:N3');
         $richText = new RichText();
 
         $run1 = $richText->createTextRun("BALAI BESAR ");
@@ -55,7 +55,7 @@ class TicketExcelHeaderStyler
         $sheet->getRowDimension(2)->setRowHeight(24);
         $sheet->getRowDimension(3)->setRowHeight(26);
 
-        $sheet->getStyle('A3:M3')->applyFromArray([
+        $sheet->getStyle('A3:N3')->applyFromArray([
             'borders' => ['bottom' => ['borderStyle' => Border::BORDER_DOUBLE, 'color' => ['rgb' => '1261B0']]],
         ]);
         $sheet->getRowDimension(4)->setRowHeight(10);
@@ -92,7 +92,7 @@ class TicketExcelHeaderStyler
             ['range' => 'D8:E8', 'title' => 'Selesai', 'val' => $summary['selesai'], 'bg' => 'DCFCE7', 'fg' => '15803D'],
             ['range' => 'F8:G8', 'title' => 'Diproses', 'val' => $summary['diproses'], 'bg' => 'E0F2FE', 'fg' => '0284C7'],
             ['range' => 'H8:I8', 'title' => 'Pending', 'val' => $summary['pending'], 'bg' => 'FEF3C7', 'fg' => 'B45309'],
-            ['range' => 'J8:M8', 'title' => 'Ditolak', 'val' => $summary['ditolak'], 'bg' => 'FFE4E6', 'fg' => 'E11D48'],
+            ['range' => 'J8:N8', 'title' => 'Ditolak', 'val' => $summary['ditolak'], 'bg' => 'FFE4E6', 'fg' => 'E11D48'],
         ];
 
         foreach ($kpiItems as $kpi) {
