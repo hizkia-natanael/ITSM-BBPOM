@@ -43,10 +43,7 @@ class ZipBundleCompressor
             }
 
             $usedNames[] = $entryName;
-            $filePath = $f->getRealPath() ?: $f->getPathname();
-            if ($filePath && file_exists($filePath)) {
-                $zip->addFile($filePath, $entryName);
-            }
+            $zip->addFile($f->getRealPath(), $entryName);
         }
 
         $zip->close();
@@ -86,10 +83,7 @@ class ZipBundleCompressor
             return null;
         }
 
-        $filePath = $file->getRealPath() ?: $file->getPathname();
-        if ($filePath && file_exists($filePath)) {
-            $zip->addFile($filePath, $originalName);
-        }
+        $zip->addFile($file->getRealPath(), $originalName);
         $zip->close();
 
         clearstatcache(true, $tmpZipPath);

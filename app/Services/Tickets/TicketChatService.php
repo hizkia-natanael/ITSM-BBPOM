@@ -20,19 +20,21 @@ class TicketChatService
         if ($ticket->user_id !== auth()->id() && !auth()->user()->isAdmin()) {
             abort(403, 'Akses ditolak.');
         }
+        if ($ticket->isResolutionLockedFor($request->user())) {
+            abort(403, 'Harap isi survei kepuasan layanan terlebih dahulu.');
+        }
         $hasAnyFile = $request->hasFile('attachment') || $request->hasFile('attachments');
         $validated = $request->validate([
             'response_text' => [$hasAnyFile ? 'nullable' : 'required', 'string'],
             'reply_to_id' => ['nullable', 'integer', 'exists:ticket_responses,id'],
-            'attachment' => ['nullable', 'file', 'max:102400'],
-            'attachments' => ['nullable', 'array', 'max:10'],
-            'attachments.*' => ['file', 'max:102400'],
+            'attachment' => ['nullable', 'file', 'max:51200'],
+            'attachments' => ['nullable', 'array'],
+            'attachments.*' => ['file', 'max:51200'],
             'compression_mode' => ['nullable', 'string', 'in:compressed,original'],
         ], [
             'response_text.required' => 'Pesan tanggapan tidak boleh kosong jika tidak melampirkan berkas.',
-            'attachment.max' => 'Ukuran berkas lampiran tidak boleh melebihi 100 MB.',
-            'attachments.max' => 'Maksimal jumlah berkas yang dapat diunggah adalah 10 dokumen.',
-            'attachments.*.max' => 'Ukuran berkas lampiran tidak boleh melebihi 100 MB.',
+            'attachment.max' => 'Ukuran berkas lampiran tidak boleh melebihi 50 MB.',
+            'attachments.*.max' => 'Ukuran berkas lampiran tidak boleh melebihi 50 MB.',
         ]);
         $uploadedFiles = $this->extractUploadedFiles($request);
         $responseText = trim((string) ($validated['response_text'] ?? ''));
@@ -83,6 +85,9 @@ class TicketChatService
         if ($ticket->user_id !== auth()->id() && !auth()->user()->isAdmin()) {
             abort(403, 'Akses ditolak.');
         }
+        if ($ticket->isResolutionLockedFor($request->user())) {
+            abort(403, 'Harap isi survei kepuasan layanan terlebih dahulu untuk mengakses jawaban aduan.');
+        }
         $afterId = (int) $request->query('after_id', 0);
         $currentUserId = (int) auth()->id();
         $query = $ticket->responses()
@@ -103,7 +108,7 @@ class TicketChatService
             'ticket_status' => $ticket->status,
             'handled_by' => $ticket->handledBy ? ['id' => $ticket->handledBy->id, 'name' => $ticket->handledBy->name] : null,
             'has_admin_response' => $ticket->responses()->whereHas('user', fn ($q) => $q->where('role', 'admin'))->exists(),
-            'updated_at_formatted' => $ticket->updated_at->translatedFormat('d M Y, H:i') . ' WIB',
+            'updated_at_formatted' => $ticket->updated_at->copy()->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') . ' WIB',
             'responses' => $responses->map(fn (TicketResponse $res) => $this->serializer->format($res, $currentUserId)),
             'latest_id' => $responses->isNotEmpty() ? $responses->last()->id : $afterId,
         ]);

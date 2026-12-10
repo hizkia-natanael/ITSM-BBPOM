@@ -55,7 +55,7 @@
                 </div>
                 <div>
                     <x-input-label for="srikandi_email" :value="__('Email')" class="font-semibold text-xs text-slate-700" />
-                    <x-text-input id="srikandi_email" name="srikandi_email" type="email" class="mt-1 block w-full rounded-xl text-xs sm:text-sm" placeholder="nama@bbpom.go.id..." required />
+                    <x-text-input id="srikandi_email" name="srikandi_email" type="email" class="mt-1 block w-full rounded-xl text-xs sm:text-sm" placeholder="nama@pom.go.id..." required />
                 </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -115,7 +115,7 @@
                     id="dropzone_srikandi" 
                     name="attachments[]" 
                     label="Unggah Foto / Berkas Kendala Srikandi" 
-                    helperText="Format didukung: JPG, PNG, PDF, DOCX, ZIP (Maksimal 10 dokumen hingga 100MB per berkas)"
+                    helperText="Format didukung: JPG, PNG, PDF, DOCX, ZIP (Maks. 5MB per berkas, dapat memilih beberapa berkas)"
                 />
                 <x-input-error class="mt-1" :messages="$errors->get('attachments')" />
             </div>

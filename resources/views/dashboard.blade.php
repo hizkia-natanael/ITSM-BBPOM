@@ -15,6 +15,7 @@
 
     <div class="space-y-6">
         <x-dashboard.hero-banner />
+        <x-dashboard.pending-survey-alert :pendingSurveyTickets="$pendingSurveyTickets ?? collect()" />
         <x-dashboard.stats-grid :stats="$stats" />
         <x-dashboard.recent-tickets-table :recentTickets="$recentTickets" />
     </div>

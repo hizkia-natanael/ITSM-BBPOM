@@ -24,4 +24,23 @@ yarn-error.log
 /.nova
 /.vscode
 /.zed
+*.doc
 *.docx
+*.ppt
+*.pptx
+/storage/mockups/
+/tools
+/tools/
+tools/
+
+# Video & Large Media Files
+*.mp4
+*.webm
+*.mov
+*.avi
+*.mkv
+*.flv
+*.wmv
+*.m4v
+*.3gp
+

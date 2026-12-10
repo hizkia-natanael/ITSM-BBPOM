@@ -35,4 +35,24 @@ return [
         ],
     ],
 
+    'backup' => [
+        'enabled' => env('BACKUP_ENABLED', true),
+        'schedule_time' => env('BACKUP_SCHEDULE_TIME', '02:00'),
+        'retention_days' => (int) env('BACKUP_RETENTION_DAYS', 14),
+        'mysqldump_path' => env('BACKUP_MYSQLDUMP_PATH'),
+        'filename_prefix' => env('BACKUP_FILENAME_PREFIX', 'backup-elite'),
+        'include_documents' => filter_var(env('BACKUP_INCLUDE_DOCUMENTS', true), FILTER_VALIDATE_BOOLEAN),
+        'compress_images' => filter_var(env('BACKUP_COMPRESS_IMAGES', true), FILTER_VALIDATE_BOOLEAN),
+        'image_max_dimension' => (int) env('BACKUP_IMAGE_MAX_DIMENSION', 1440),
+        'image_quality' => (int) env('BACKUP_IMAGE_QUALITY', 72),
+    ],
+
+    'google_drive' => [
+        'client_id' => env('GOOGLE_DRIVE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_DRIVE_CLIENT_SECRET'),
+        'refresh_token' => env('GOOGLE_DRIVE_REFRESH_TOKEN'),
+        'folder_id' => env('GOOGLE_DRIVE_FOLDER_ID'),
+        'folder_name' => env('GOOGLE_DRIVE_FOLDER_NAME', 'Backup-ELITE'),
+    ],
+
 ];

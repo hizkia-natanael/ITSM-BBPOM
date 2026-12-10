@@ -18,11 +18,12 @@ class TicketExportController extends Controller
      */
     public function export(Request $request): Response
     {
-        // Pertahanan berlapis: pastikan pengguna yang login adalah admin
+        // Pertahanan berlapis: pastikan pengguna yang login adalah admin atau ketua tim
+        $user = $request->user();
         abort_unless(
-            $request->user()?->isAdmin(),
+            $user && ($user->isAdmin() || $user->isKetuaTim()),
             403,
-            'Akses ditolak. Hanya administrator Layanan TIK yang berwenang mengekspor rekapitulasi aduan.'
+            'Akses ditolak. Hanya administrator atau Ketua Tim Layanan TIK yang berwenang mengekspor rekapitulasi aduan.'
         );
 
         $validated = $request->validate([

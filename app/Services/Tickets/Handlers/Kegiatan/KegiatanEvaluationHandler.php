@@ -98,10 +98,10 @@ class KegiatanEvaluationHandler
     private function fileValidationRules(): array
     {
         return [
-            'file_lampiran' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpeg,png,jpg,zip,xls,xlsx,csv,webp,txt', 'max:102400'],
-            'attachment' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpeg,png,jpg,zip,xls,xlsx,csv,webp,txt', 'max:102400'],
-            'attachments' => ['nullable', 'array', 'max:10'],
-            'attachments.*' => ['file', 'mimes:pdf,doc,docx,jpeg,png,jpg,zip,xls,xlsx,csv,webp,txt', 'max:102400'],
+            'file_lampiran' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpeg,png,jpg,zip', 'max:5120'],
+            'attachment' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpeg,png,jpg,zip', 'max:5120'],
+            'attachments' => ['nullable', 'array', 'max:5'],
+            'attachments.*' => ['file', 'mimes:pdf,doc,docx,jpeg,png,jpg,zip', 'max:5120'],
         ];
     }
 

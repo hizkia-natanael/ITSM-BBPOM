@@ -62,7 +62,7 @@
                         name="email" 
                         type="email" 
                         value="{{ old('email', $user->email) }}" 
-                        placeholder="nama@bbpom.go.id" 
+                        placeholder="nama@pom.go.id" 
                         class="mt-1 block w-full rounded-xl text-xs sm:text-sm" 
                         required 
                     />
@@ -104,7 +104,7 @@
                     id="dropzone_bsre" 
                     name="attachments[]" 
                     label="Unggah Berkas Lampiran BSrE" 
-                    helperText="Format didukung: PDF, DOCX, JPG, PNG (Maksimal 10 dokumen hingga 100MB per berkas)"
+                    helperText="Format didukung: PDF, DOCX, JPG, PNG (Maks. 5MB per berkas, dapat memilih beberapa berkas)"
                 />
             </div>
         </div>

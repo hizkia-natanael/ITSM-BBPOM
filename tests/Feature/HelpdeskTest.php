@@ -456,6 +456,7 @@ class HelpdeskTest extends TestCase
             'tanggal_pengajuan' => '2026-10-01',
             'nama' => $user->name,
             'nama_acara' => 'Bimtek CPPOB UMKM',
+            'tanggal_kegiatan' => '2026-10-15',
             'jam' => '08:00 - 11:30 WIB',
         ]);
 
@@ -467,6 +468,7 @@ class HelpdeskTest extends TestCase
         $this->assertNotNull($ticket1);
         $this->assertNotNull($ticket1->kegiatanDetail);
         $this->assertEquals('Bimtek CPPOB UMKM', $ticket1->kegiatanDetail->nama_acara);
+        $this->assertEquals('2026-10-15', $ticket1->kegiatanDetail->tanggal_kegiatan?->toDateString());
 
         // 2. QR Code
         $response2 = $this->actingAs($user)->post('/tickets', [
@@ -689,6 +691,7 @@ class HelpdeskTest extends TestCase
             'subcategory_key' => 'reset_password',
             'category_id' => $category->id,
             'email_nip' => '198501012010121001',
+            'email_corporate' => 'pegawai@bbpom.go.id',
             'email_password' => 'BbpomSemarang2026!',
         ]);
 
@@ -697,9 +700,15 @@ class HelpdeskTest extends TestCase
         $this->assertEquals($category->id, $ticket->category_id);
         $this->assertStringContainsString('Reset Password', $ticket->subject);
         $this->assertStringContainsString('198501012010121001', $ticket->description);
+        $this->assertStringContainsString('pegawai@bbpom.go.id', $ticket->description);
         $this->assertStringContainsString('BbpomSemarang2026!', $ticket->description);
 
         $response->assertRedirect(route('tickets.show', $ticket));
+
+        $showResponse = $this->actingAs($user)->get(route('tickets.show', $ticket));
+        $showResponse->assertSuccessful();
+        $showResponse->assertSee('Email Corporate');
+        $showResponse->assertSee('pegawai@bbpom.go.id');
 
         // Test fallback when category_id is invalid (e.g. legacy id 7 or 999)
         $responseFallback = $this->actingAs($user)->post('/tickets', [
@@ -729,10 +738,11 @@ class HelpdeskTest extends TestCase
     {
         $admin = User::factory()->create(['role' => 'admin']);
 
-        // Verify Fixed Light Mode, Top Navigation, and Global Search configuration
+        // Verify Fixed Light Mode, Sidebar Navigation, and Global Search configuration
         $panel = \Filament\Facades\Filament::getPanel('admin');
         $this->assertFalse($panel->hasDarkMode());
-        $this->assertTrue($panel->hasTopNavigation());
+        $this->assertFalse($panel->hasTopNavigation());
+        $this->assertTrue($panel->isSidebarCollapsibleOnDesktop());
         $this->assertNull($panel->getGlobalSearchProvider());
 
         // Verify widget data contracts
@@ -753,9 +763,10 @@ class HelpdeskTest extends TestCase
         $response->assertSee('BBPOM Di Semarang');
         $response->assertSee('Keluar');
         $response->assertSee('admin/logout');
-        $response->assertSee('Pengaduan (Tickets)');
-        $response->assertSee('Kategori Layanan');
-        $response->assertSee('Data Pegawai');
+        $response->assertSee('Pengaduan');
+        $response->assertSee('Kategori');
+        $response->assertSee('Pegawai');
+        $response->assertSee('Survei Kepuasan');
         $response->assertDontSee('fi-global-search-ctn');
 
         // Verify /admin/login redirects to /login and admin logout redirects to /login
@@ -786,6 +797,7 @@ class HelpdeskTest extends TestCase
             ->assertSee('Total Pengaduan')
             ->assertSee('Tiket Pending')
             ->assertSee('Tiket Diproses')
+            ->assertSee('Sedang ditangani Tim TI')
             ->assertSee('Tiket Selesai')
             ->assertSee('Tiket Ditolak');
     }
@@ -989,6 +1001,7 @@ class HelpdeskTest extends TestCase
                 'tanggal_pengajuan' => '2026-10-02',
                 'nama' => 'Ahmad Pegawai',
                 'nama_acara' => 'Bimtek IT',
+                'tanggal_kegiatan' => '2026-10-05',
                 'jam' => '08:00 - selesai',
             ],
             'internet' => [
@@ -1126,6 +1139,18 @@ class HelpdeskTest extends TestCase
                 'sipt_commodity' => 'Kosmetik',
                 'sipt_sample_name' => 'Body Lotion',
             ],
+            'sipt_hapus_sampel' => [
+                'service_key' => 'sipt',
+                'subcategory' => 'hapus_sampel',
+                'sipt_sample_number' => 'SMP-2026-DEL01',
+                'sipt_commodity' => 'Obat Tradisional',
+            ],
+            'sipt_hapus_sarana' => [
+                'service_key' => 'sipt',
+                'subcategory' => 'hapus_sarana',
+                'sipt_facility_id' => 'SRN-3374-00987',
+                'sipt_facility_name' => 'Apotek Sehat Semarang',
+            ],
             'sipt_other' => [
                 'service_key' => 'sipt',
                 'subcategory' => 'lainnya',
@@ -1232,6 +1257,7 @@ class HelpdeskTest extends TestCase
                 'tanggal_pengajuan' => '2026-10-01',
                 'nama' => 'Test Pegawai',
                 'nama_acara' => 'Bimtek Keamanan Pangan Bagi UMKM',
+                'tanggal_kegiatan' => '2026-10-05',
                 'jam' => '08:30 - 15:30 WIB',
             ],
             'kegiatan_qrcode' => [

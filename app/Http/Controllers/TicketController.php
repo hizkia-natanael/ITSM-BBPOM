@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Ticket;
 use App\Models\TicketAttachment;
 use App\Models\TicketResponseAttachment;
+use App\Services\Satisfaction\SatisfactionSurveyService;
 use App\Services\Tickets\TicketAttachmentService;
 use App\Services\Tickets\TicketChatService;
 use App\Services\Tickets\TicketCreationService;
@@ -14,9 +15,15 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+
 class TicketController extends Controller
 {
-    public function __construct(protected TicketCreationService $creationService, protected TicketAttachmentService $attachmentService, protected TicketChatService $chatService) {}
+    public function __construct(
+        protected TicketCreationService $creationService,
+        protected TicketAttachmentService $attachmentService,
+        protected TicketChatService $chatService,
+        protected SatisfactionSurveyService $surveyService,
+    ) {}
 
     public function dashboard(Request $request): View
     {
@@ -30,7 +37,9 @@ class TicketController extends Controller
             'ditolak' => $user->tickets()->where('status', 'ditolak')->count(),
         ];
         $recentTickets = $user->tickets()->with(['category', 'responses', 'handledBy'])->latest()->take(5)->get();
-        return view('dashboard', compact('stats', 'recentTickets'));
+        $pendingSurveyTickets = $this->surveyService->getPendingSurveyTickets($user);
+
+        return view('dashboard', compact('stats', 'recentTickets', 'pendingSurveyTickets'));
     }
 
     public function index(Request $request): View
@@ -45,6 +54,7 @@ class TicketController extends Controller
                 ->orWhere('subcategory', 'like', "%{$request->search}%")
                 ->orWhere('description', 'like', "%{$request->search}%")));
         $perPage = in_array((int) $request->input('per_page', 10), [10, 25, 50, 100], true) ? (int) $request->input('per_page', 10) : 10;
+
         return view('tickets.index', [
             'tickets' => $query->latest()->paginate($perPage)->withQueryString(),
             'categories' => Category::orderBy('name')->get(),
@@ -65,6 +75,7 @@ class TicketController extends Controller
             $service['default_category_id'] = $catId;
         }
         unset($service);
+
         return view('tickets.create', [
             'categories' => Category::orderBy('name')->get(),
             'services' => $services,
@@ -80,40 +91,34 @@ class TicketController extends Controller
     public function store(Request $request): RedirectResponse
     {
         abort_if($request->user()?->isKetuaTim(), 403, 'Akses ditolak: Ketua Tim hanya memiliki wewenang pemantauan.');
+
         return $this->creationService->store($request);
     }
 
     public function show(Ticket $ticket): View
     {
         $user = auth()->user();
-        abort_if($ticket->user_id !== $user->id && !$user->isAdmin() && !$user->isKetuaTim(), 403, 'Anda tidak memiliki hak akses untuk melihat tiket ini.');
+        abort_if($ticket->user_id !== $user->id && ! $user->isAdmin() && ! $user->isKetuaTim(), 403, 'Anda tidak memiliki hak akses untuk melihat tiket ini.');
         $ticket->load([
             'attachments', 'category', 'user', 'handledBy', 'acceptedBy', 'processedBy', 'resolvedBy',
-            'events.actor', 'responses.user', 'responses.attachments',
-            'bsreDetail', 'zoomDetail', 'kegiatanDetail', 'windowsDetail', 'officeDetail', 'lainnyaDetail'
+            'events.actor', 'satisfactionSurvey',
+            'bsreDetail', 'zoomDetail', 'kegiatanDetail', 'windowsDetail', 'officeDetail', 'lainnyaDetail',
         ]);
-        return view('tickets.show', compact('ticket'));
+        $isResolutionLocked = $ticket->isResolutionLockedFor($user);
+        $lockedResponseSummary = [
+            'responses' => $isResolutionLocked ? $ticket->responses()->count() : 0,
+            'attachments' => $isResolutionLocked ? TicketResponseAttachment::whereIn('ticket_response_id', $ticket->responses()->select('id'))->count() : 0,
+        ];
+        if (! $isResolutionLocked) {
+            $ticket->load(['responses.user', 'responses.attachments']);
+        }
+
+        return view('tickets.show', compact('ticket', 'isResolutionLocked', 'lockedResponseSummary'));
     }
 
-    public function reply(Request $request, Ticket $ticket): RedirectResponse|JsonResponse
-    {
-        return $this->chatService->reply($request, $ticket);
-    }
-
-    public function chatSync(Request $request, Ticket $ticket): JsonResponse
-    {
-        return $this->chatService->chatSync($request, $ticket);
-    }
-
-    public function downloadResponseAttachment(Request $request, Ticket $ticket, TicketResponseAttachment $attachment) {
-        return $this->attachmentService->downloadResponseAttachment($request, $ticket, $attachment);
-    }
-
-    public function downloadAttachment(Request $request, Ticket $ticket, ?string $type = null) {
-        return $this->attachmentService->downloadAttachment($request, $ticket, $type);
-    }
-
-    public function downloadAttachmentItem(Request $request, Ticket $ticket, TicketAttachment $attachment) {
-        return $this->attachmentService->downloadAttachmentItem($request, $ticket, $attachment);
-    }
+    public function reply(Request $request, Ticket $ticket): RedirectResponse|JsonResponse { return $this->chatService->reply($request, $ticket); }
+    public function chatSync(Request $request, Ticket $ticket): JsonResponse { return $this->chatService->chatSync($request, $ticket); }
+    public function downloadResponseAttachment(Request $request, Ticket $ticket, TicketResponseAttachment $attachment) { return $this->attachmentService->downloadResponseAttachment($request, $ticket, $attachment); }
+    public function downloadAttachment(Request $request, Ticket $ticket, ?string $type = null) { return $this->attachmentService->downloadAttachment($request, $ticket, $type); }
+    public function downloadAttachmentItem(Request $request, Ticket $ticket, TicketAttachment $attachment) { return $this->attachmentService->downloadAttachmentItem($request, $ticket, $attachment); }
 }

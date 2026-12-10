@@ -66,6 +66,11 @@ class User extends Authenticatable implements FilamentUser
         return $this->role === 'admin';
     }
 
+    public function isRealAdmin(): bool
+    {
+        return $this->isAdmin();
+    }
+
     public function isKetuaTim(): bool
     {
         return $this->role === 'ketua_tim';
@@ -109,5 +114,10 @@ class User extends Authenticatable implements FilamentUser
     public function pushSubscriptions(): HasMany
     {
         return $this->hasMany(PushSubscription::class);
+    }
+
+    public function satisfactionSurveys(): HasMany
+    {
+        return $this->hasMany(TicketSatisfactionSurvey::class);
     }
 }

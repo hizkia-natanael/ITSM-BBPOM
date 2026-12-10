@@ -176,9 +176,6 @@ window.bbpomTicketConversation = function bbpomTicketConversation(config) {
         isAboveOneMb() {
             return this.totalBytes > 1048576;
         },
-        isSingleAboveOneMb() {
-            return !this.isMultipleFiles() && this.isAboveOneMb();
-        },
         isCompressedMode() {
             return this.compressionMode === 'compressed';
         },
@@ -208,18 +205,12 @@ window.bbpomTicketConversation = function bbpomTicketConversation(config) {
                 return;
             }
 
-            if (files.length > 10) {
-                this.errorMessage = 'Maksimal jumlah berkas yang dapat diunggah adalah 10 dokumen.';
-                this.clearFile();
-                return;
-            }
-
             let total = 0;
             const fileList = [];
             for (let i = 0; i < files.length; i++) {
                 const f = files[i];
-                if (f.size > 104857600) {
-                    this.errorMessage = 'Ukuran berkas "' + f.name + '" melebihi batas maksimal 100 MB.';
+                if (f.size > 52428800) {
+                    this.errorMessage = 'Ukuran berkas "' + f.name + '" melebihi batas maksimal 50 MB.';
                     this.clearFile();
                     return;
                 }
@@ -561,8 +552,8 @@ window.bbpomTicketConversation = function bbpomTicketConversation(config) {
 }
 .bbpom-chat-download-btn:hover {
     transform: scale(1.08) !important;
-    background-color: #047857 !important;
-    box-shadow: 0 4px 12px -1px rgba(5, 150, 105, 0.45) !important;
+    background-color: #065f46 !important;
+    box-shadow: 0 4px 12px -1px rgba(4, 120, 87, 0.45) !important;
 }
 .bbpom-chat-download-btn:active {
     transform: scale(0.95) !important;
@@ -587,9 +578,9 @@ window.bbpomTicketConversation = function bbpomTicketConversation(config) {
     transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.15s ease, box-shadow 0.15s ease !important;
 }
 .bbpom-send-btn:hover:not(:disabled) {
-    background-color: #047857 !important;
+    background-color: #065f46 !important;
     transform: scale(1.06) !important;
-    box-shadow: 0 4px 12px -1px rgba(5, 150, 105, 0.4) !important;
+    box-shadow: 0 4px 12px -1px rgba(4, 120, 87, 0.4) !important;
 }
 .bbpom-send-btn:active:not(:disabled) {
     transform: scale(0.95) !important;
@@ -807,9 +798,9 @@ window.bbpomTicketConversation = function bbpomTicketConversation(config) {
         style="background-color: rgba(248, 250, 252, 0.75); border: 1px solid rgba(226, 232, 240, 0.8); border-radius: 1rem; padding: 1.25rem; min-height: 320px; max-height: 540px; overflow-y: auto;"
     >
         @php
-            $ticketDateKey = $ticket->created_at->format('Y-m-d');
+            $ticketDateKey = $ticket->created_at->copy()->timezone('Asia/Jakarta')->format('Y-m-d');
             $grouped = $responses->groupBy(function($item) {
-                return $item->created_at->format('Y-m-d');
+                return $item->created_at->copy()->timezone('Asia/Jakarta')->format('Y-m-d');
             });
 
             $allDateKeys = $grouped->keys()->all();
@@ -820,8 +811,8 @@ window.bbpomTicketConversation = function bbpomTicketConversation(config) {
 
         @foreach($allDateKeys as $dateKey)
             @php
-                $today = now()->format('Y-m-d');
-                $yesterday = now()->subDay()->format('Y-m-d');
+                $today = now()->timezone('Asia/Jakarta')->format('Y-m-d');
+                $yesterday = now()->timezone('Asia/Jakarta')->subDay()->format('Y-m-d');
                 if ($dateKey === $today) {
                     $label = 'Hari Ini';
                 } elseif ($dateKey === $yesterday) {
@@ -857,7 +848,7 @@ window.bbpomTicketConversation = function bbpomTicketConversation(config) {
                             Halo Bapak/Ibu <strong>{{ $ticket->user->name }}</strong>, pengaduan Anda terkait <em>"{{ $ticket->subject }}"</em> telah tercatat di sistem Helpdesk TIK BBPOM. Tim kami akan segera meninjau dan merespon pengaduan ini. Silakan sampaikan pesan tambahan atau bagikan file bila diperlukan di kolom chat ini.
                         </p>
                         <div class="text-[10px] text-slate-400 text-right mt-1 font-mono" style="font-size: 10px; color: #94a3b8; text-align: right; font-family: monospace;">
-                            {{ $ticket->created_at->format('H:i') }} WIB
+                            {{ $ticket->created_at->copy()->timezone('Asia/Jakarta')->format('H:i') }} WIB
                         </div>
                     </div>
                 </div>
@@ -976,8 +967,8 @@ window.bbpomTicketConversation = function bbpomTicketConversation(config) {
                                                 <!-- Tombol Unduh WhatsApp -->
                                                 <a 
                                                     href="{{ $att->download_url }}" 
-                                                    class="bbpom-chat-download-btn shrink-0 w-9 h-9 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center transition-all shadow-xs hover:scale-105 active:scale-95" 
-                                                    style="width: 2.25rem !important; height: 2.25rem !important; border-radius: 9999px !important; background-color: #059669 !important; color: #ffffff !important; display: flex !important; align-items: center !important; justify-content: center !important; flex-shrink: 0 !important; margin-left: 0.5rem !important; text-decoration: none !important; box-shadow: 0 2px 5px -1px rgba(5, 150, 105, 0.35) !important;" 
+                                                    class="bbpom-chat-download-btn shrink-0 w-9 h-9 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white flex items-center justify-center transition-all shadow-xs hover:scale-105 active:scale-95" 
+                                                    style="width: 2.25rem !important; height: 2.25rem !important; border-radius: 9999px !important; background-color: #047857 !important; color: #ffffff !important; display: flex !important; align-items: center !important; justify-content: center !important; flex-shrink: 0 !important; margin-left: 0.5rem !important; text-decoration: none !important; box-shadow: 0 2px 5px -1px rgba(4, 120, 87, 0.35) !important;" 
                                                     title="Unduh {{ $att->file_name }}"
                                                 >
                                                     <i class="ri-download-2-line text-base" style="font-size: 1rem !important; color: #ffffff !important; line-height: 1 !important;"></i>
@@ -988,7 +979,7 @@ window.bbpomTicketConversation = function bbpomTicketConversation(config) {
                                 @endif
 
                                 <div class="text-[10px] text-slate-500 text-right mt-1.5 font-mono flex items-center justify-end gap-1" style="font-size: 10px; color: #64748b; text-align: right; font-family: monospace; display: flex; align-items: center; justify-content: flex-end; gap: 0.25rem;">
-                                    <span>{{ $response->created_at->format('H:i') }} WIB</span>
+                                    <span>{{ $response->created_at->copy()->timezone('Asia/Jakarta')->format('H:i') }} WIB</span>
                                     <i class="ri-check-double-line text-emerald-600 text-xs" style="color: #059669; font-size: 0.75rem;"></i>
                                 </div>
                             </div>
@@ -1099,8 +1090,8 @@ window.bbpomTicketConversation = function bbpomTicketConversation(config) {
                                                 <!-- Tombol Unduh WhatsApp -->
                                                 <a 
                                                     href="{{ $att->download_url }}" 
-                                                    class="bbpom-chat-download-btn shrink-0 w-9 h-9 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center transition-all shadow-xs hover:scale-105 active:scale-95" 
-                                                    style="width: 2.25rem !important; height: 2.25rem !important; border-radius: 9999px !important; background-color: #059669 !important; color: #ffffff !important; display: flex !important; align-items: center !important; justify-content: center !important; flex-shrink: 0 !important; margin-left: 0.5rem !important; text-decoration: none !important; box-shadow: 0 2px 5px -1px rgba(5, 150, 105, 0.35) !important;" 
+                                                    class="bbpom-chat-download-btn shrink-0 w-9 h-9 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white flex items-center justify-center transition-all shadow-xs hover:scale-105 active:scale-95" 
+                                                    style="width: 2.25rem !important; height: 2.25rem !important; border-radius: 9999px !important; background-color: #047857 !important; color: #ffffff !important; display: flex !important; align-items: center !important; justify-content: center !important; flex-shrink: 0 !important; margin-left: 0.5rem !important; text-decoration: none !important; box-shadow: 0 2px 5px -1px rgba(4, 120, 87, 0.35) !important;" 
                                                     title="Unduh {{ $att->file_name }}"
                                                 >
                                                     <i class="ri-download-2-line text-base" style="font-size: 1rem !important; color: #ffffff !important; line-height: 1 !important;"></i>
@@ -1111,7 +1102,7 @@ window.bbpomTicketConversation = function bbpomTicketConversation(config) {
                                 @endif
 
                                 <div class="text-[10px] text-slate-400 text-right mt-1.5 font-mono" style="font-size: 10px; color: #94a3b8; text-align: right; font-family: monospace;">
-                                    {{ $response->created_at->format('H:i') }} WIB
+                                    {{ $response->created_at->copy()->timezone('Asia/Jakarta')->format('H:i') }} WIB
                                 </div>
                             </div>
 
@@ -1224,8 +1215,8 @@ window.bbpomTicketConversation = function bbpomTicketConversation(config) {
                                                 </div>
                                             </a>
                                             <a :href="att.download_url"
-                                               class="bbpom-chat-download-btn shrink-0 w-9 h-9 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center transition-all shadow-xs hover:scale-105 active:scale-95"
-                                               style="width: 2.25rem !important; height: 2.25rem !important; border-radius: 9999px !important; background-color: #059669 !important; color: #ffffff !important; display: flex !important; align-items: center !important; justify-content: center !important; flex-shrink: 0 !important; margin-left: 0.5rem !important; text-decoration: none !important; box-shadow: 0 2px 5px -1px rgba(5, 150, 105, 0.35) !important;"
+                                               class="bbpom-chat-download-btn shrink-0 w-9 h-9 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white flex items-center justify-center transition-all shadow-xs hover:scale-105 active:scale-95"
+                                               style="width: 2.25rem !important; height: 2.25rem !important; border-radius: 9999px !important; background-color: #047857 !important; color: #ffffff !important; display: flex !important; align-items: center !important; justify-content: center !important; flex-shrink: 0 !important; margin-left: 0.5rem !important; text-decoration: none !important; box-shadow: 0 2px 5px -1px rgba(4, 120, 87, 0.35) !important;"
                                                :title="'Unduh ' + att.file_name">
                                                 <i class="ri-download-2-line text-base" style="font-size: 1rem !important; color: #ffffff !important; line-height: 1 !important;"></i>
                                             </a>
@@ -1336,8 +1327,8 @@ window.bbpomTicketConversation = function bbpomTicketConversation(config) {
                                                 </div>
                                             </a>
                                             <a :href="att.download_url"
-                                               class="bbpom-chat-download-btn shrink-0 w-9 h-9 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center transition-all shadow-xs hover:scale-105 active:scale-95"
-                                               style="width: 2.25rem !important; height: 2.25rem !important; border-radius: 9999px !important; background-color: #059669 !important; color: #ffffff !important; display: flex !important; align-items: center !important; justify-content: center !important; flex-shrink: 0 !important; margin-left: 0.5rem !important; text-decoration: none !important; box-shadow: 0 2px 5px -1px rgba(5, 150, 105, 0.35) !important;"
+                                               class="bbpom-chat-download-btn shrink-0 w-9 h-9 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white flex items-center justify-center transition-all shadow-xs hover:scale-105 active:scale-95"
+                                               style="width: 2.25rem !important; height: 2.25rem !important; border-radius: 9999px !important; background-color: #047857 !important; color: #ffffff !important; display: flex !important; align-items: center !important; justify-content: center !important; flex-shrink: 0 !important; margin-left: 0.5rem !important; text-decoration: none !important; box-shadow: 0 2px 5px -1px rgba(4, 120, 87, 0.35) !important;"
                                                :title="'Unduh ' + att.file_name">
                                                 <i class="ri-download-2-line text-base" style="font-size: 1rem !important; color: #ffffff !important; line-height: 1 !important;"></i>
                                             </a>
@@ -1450,10 +1441,10 @@ window.bbpomTicketConversation = function bbpomTicketConversation(config) {
                                     <span>Otomatis ZIP</span>
                                 </span>
                             </template>
-                            <template x-if="isSingleAboveOneMb()">
+                            <template x-if="!isMultipleFiles() && isAboveOneMb()">
                                 <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300/70" style="font-size: 10px; font-weight: 700; background-color: #d1fae5; color: #065f46; border: 1px solid #86efac; border-radius: 9999px; padding: 1px 6px; line-height: 1;">
                                     <i class="ri-flashlight-line text-[11px]" style="font-size: 11px;"></i>
-                                    <span>Auto-ZIP (&gt;1MB)</span>
+                                    <span>Auto-ZIP (>1MB)</span>
                                 </span>
                             </template>
                         </div>
@@ -1472,7 +1463,7 @@ window.bbpomTicketConversation = function bbpomTicketConversation(config) {
                             <button 
                                 type="button" 
                                 @click="setMode('compressed')" 
-                                :style="isCompressedMode() ? 'background-color: #059669 !important; color: #ffffff !important; box-shadow: 0 1px 2px rgba(0,0,0,0.1) !important;' : 'background-color: transparent !important; color: #475569 !important;'"
+                                :style="isCompressedMode() ? 'background-color: #047857 !important; color: #ffffff !important; box-shadow: 0 1px 2px rgba(0,0,0,0.1) !important;' : 'background-color: transparent !important; color: #475569 !important;'"
                                 class="bbpom-mode-pill"
                                 title="Kompresi cerdas hemat kapasitas penyimpanan database & server"
                             >
@@ -1482,7 +1473,7 @@ window.bbpomTicketConversation = function bbpomTicketConversation(config) {
                             <button 
                                 type="button" 
                                 @click="setMode('original')" 
-                                :style="isOriginalMode() ? 'background-color: #059669 !important; color: #ffffff !important; box-shadow: 0 1px 2px rgba(0,0,0,0.1) !important;' : 'background-color: transparent !important; color: #475569 !important;'"
+                                :style="isOriginalMode() ? 'background-color: #047857 !important; color: #ffffff !important; box-shadow: 0 1px 2px rgba(0,0,0,0.1) !important;' : 'background-color: transparent !important; color: #475569 !important;'"
                                 class="bbpom-mode-pill"
                                 title="Kirim ukuran & resolusi asli tanpa kompresi"
                             >
@@ -1564,8 +1555,8 @@ window.bbpomTicketConversation = function bbpomTicketConversation(config) {
                 type="button" 
                 @click="submitReply($event)" 
                 :disabled="isSubmitting"
-                class="bbpom-send-btn w-11 h-11 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-xs shrink-0 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
-                style="width: 2.75rem; height: 2.75rem; border-radius: 9999px; background-color: #059669; color: #ffffff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: none; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,0.1);"
+                class="bbpom-send-btn w-11 h-11 rounded-full bg-emerald-700 text-white flex items-center justify-center shadow-xs shrink-0 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                style="width: 2.75rem; height: 2.75rem; border-radius: 9999px; background-color: #047857; color: #ffffff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: none; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,0.1);"
                 title="Kirim Pesan"
             >
                 <i x-show="!isSubmitting" class="ri-send-plane-fill text-lg" style="font-size: 1.125rem; color: #ffffff !important; line-height: 1; display: inline-flex; align-items: center; justify-content: center;"></i>

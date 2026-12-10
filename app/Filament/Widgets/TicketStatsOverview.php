@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Filament\Resources\Tickets\TicketResource;
 use App\Models\Ticket;
 use Carbon\Carbon;
 use Filament\Widgets\StatsOverviewWidget;
@@ -30,44 +31,50 @@ class TicketStatsOverview extends StatsOverviewWidget
     protected function getStats(): array
     {
         $trends = $this->buildMonthlyTrends();
+        $countsByStatus = Ticket::query()
+            ->selectRaw('status, COUNT(*) as aggregate')
+            ->groupBy('status')
+            ->pluck('aggregate', 'status');
 
-        return [
-            Stat::make('Total Pengaduan', Ticket::count())
-                ->description('Seluruh tiket masuk')
-                ->descriptionIcon('heroicon-m-ticket')
-                ->chart($trends['total'])
-                ->color('primary'),
+        $totalCount = (int) $countsByStatus->sum();
 
-            Stat::make('Tiket Pending', Ticket::where('status', 'pending')->count())
-                ->description('Menunggu verifikasi admin')
-                ->descriptionIcon('heroicon-m-clock')
-                ->chart($trends['pending'])
-                ->color('warning'),
-
-            Stat::make('Tiket Diterima', Ticket::where('status', 'diterima')->count())
-                ->description('Disetujui & masuk antrean')
-                ->descriptionIcon('heroicon-m-inbox-arrow-down')
-                ->chart($trends['diterima'])
-                ->color('primary'),
-
-            Stat::make('Tiket Diproses', Ticket::where('status', 'diproses')->count())
-                ->description('Sedang ditangani teknisi')
-                ->descriptionIcon('heroicon-m-arrow-path')
-                ->chart($trends['diproses'])
-                ->color('info'),
-
-            Stat::make('Tiket Selesai', Ticket::where('status', 'selesai')->count())
-                ->description('Kendala berhasil tuntas')
-                ->descriptionIcon('heroicon-m-check-circle')
-                ->chart($trends['selesai'])
-                ->color('success'),
-
-            Stat::make('Tiket Ditolak', Ticket::where('status', 'ditolak')->count())
-                ->description('Permohonan dibatalkan')
-                ->descriptionIcon('heroicon-m-x-circle')
-                ->chart($trends['ditolak'])
-                ->color('danger'),
+        $cards = [
+            'total' => ['label' => 'Total Pengaduan', 'desc' => 'Seluruh tiket masuk', 'icon' => 'heroicon-m-ticket', 'color' => 'primary', 'status' => null, 'count' => $totalCount],
+            'pending' => ['label' => 'Tiket Pending', 'desc' => 'Menunggu verifikasi admin', 'icon' => 'heroicon-m-clock', 'color' => 'warning', 'status' => 'pending', 'count' => (int) ($countsByStatus['pending'] ?? 0)],
+            'diterima' => ['label' => 'Tiket Diterima', 'desc' => 'Disetujui & masuk antrean', 'icon' => 'heroicon-m-inbox-arrow-down', 'color' => 'primary', 'status' => 'diterima', 'count' => (int) ($countsByStatus['diterima'] ?? 0)],
+            'diproses' => ['label' => 'Tiket Diproses', 'desc' => 'Sedang ditangani Tim TI', 'icon' => 'heroicon-m-arrow-path', 'color' => 'info', 'status' => 'diproses', 'count' => (int) ($countsByStatus['diproses'] ?? 0)],
+            'selesai' => ['label' => 'Tiket Selesai', 'desc' => 'Kendala berhasil tuntas', 'icon' => 'heroicon-m-check-circle', 'color' => 'success', 'status' => 'selesai', 'count' => (int) ($countsByStatus['selesai'] ?? 0)],
+            'ditolak' => ['label' => 'Tiket Ditolak', 'desc' => 'Permohonan dibatalkan', 'icon' => 'heroicon-m-x-circle', 'color' => 'danger', 'status' => 'ditolak', 'count' => (int) ($countsByStatus['ditolak'] ?? 0)],
         ];
+
+        return array_map(function (string $key, array $card) use ($trends): Stat {
+            return Stat::make($card['label'], $card['count'])
+                ->description($card['desc'])
+                ->descriptionIcon($card['icon'])
+                ->chart($trends[$key])
+                ->color($card['color'])
+                ->url($this->buildFilterUrl($card['status']))
+                ->extraAttributes([
+                    'class' => "bbpom-clickable-stat bbpom-stat-{$key}",
+                    'title' => "Klik untuk melihat {$card['label']}",
+                    'aria-label' => "{$card['label']}: {$card['count']}. Klik untuk membuka daftar terfilter.",
+                ]);
+        }, array_keys($cards), $cards);
+    }
+
+    private function buildFilterUrl(?string $status): string
+    {
+        if ($status === null) {
+            return TicketResource::getUrl('index');
+        }
+
+        return TicketResource::getUrl('index', [
+            'filters' => [
+                'status' => [
+                    'value' => $status,
+                ],
+            ],
+        ]);
     }
 
     /**

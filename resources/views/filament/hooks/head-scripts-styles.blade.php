@@ -247,8 +247,20 @@
                         from { transform: rotate(0deg); }
                         to { transform: rotate(360deg); }
                     }
-                    .bbpom-spinner-rotate {
-                        animation: bbpomSpin 0.85s linear infinite !important;
+                    @layer base {
+                        .bbpom-spinner-rotate,
+                        .bk-spin,
+                        .bk-running-primary > svg:not(.fi-loading-indicator),
+                        .bk-running-refresh > svg:not(.fi-loading-indicator) {
+                            transform-origin: center center !important;
+                            animation: bbpomSpin 0.85s linear infinite !important;
+                            animation-duration: 0.85s !important;
+                            animation-iteration-count: infinite !important;
+                        }
+                    }
+                    .bk-running-primary > svg.fi-loading-indicator,
+                    .bk-running-refresh > svg.fi-loading-indicator {
+                        display: none !important;
                     }
                     .bbpom-highlight-pulse {
                         animation: bbpomHighlightPulse 1.0s ease-out forwards !important;
@@ -317,8 +329,8 @@
                     }
                     .bbpom-chat-download-btn:hover {
                         transform: scale(1.08) !important;
-                        background-color: #047857 !important;
-                        box-shadow: 0 4px 12px -1px rgba(5, 150, 105, 0.45) !important;
+                        background-color: #065f46 !important;
+                        box-shadow: 0 4px 12px -1px rgba(4, 120, 87, 0.45) !important;
                     }
                     .bbpom-chat-download-btn:active {
                         transform: scale(0.95) !important;
@@ -339,9 +351,9 @@
                         transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.15s ease, box-shadow 0.15s ease !important;
                     }
                     .bbpom-send-btn:hover:not(:disabled) {
-                        background-color: #047857 !important;
+                        background-color: #065f46 !important;
                         transform: scale(1.06) !important;
-                        box-shadow: 0 4px 12px -1px rgba(5, 150, 105, 0.4) !important;
+                        box-shadow: 0 4px 12px -1px rgba(4, 120, 87, 0.4) !important;
                     }
                     .bbpom-send-btn:active:not(:disabled) {
                         transform: scale(0.95) !important;
@@ -655,9 +667,6 @@
                                 isAboveOneMb() {
                                     return this.totalBytes > 1048576;
                                 },
-                                isSingleAboveOneMb() {
-                                    return !this.isMultipleFiles() && this.isAboveOneMb();
-                                },
                                 isCompressedMode() {
                                     return this.compressionMode === "compressed";
                                 },
@@ -687,18 +696,12 @@
                                         return;
                                     }
 
-                                    if (files.length > 10) {
-                                        this.errorMessage = "Maksimal jumlah berkas yang dapat diunggah adalah 10 dokumen.";
-                                        this.clearFile();
-                                        return;
-                                    }
-
                                     let total = 0;
                                     const fileList = [];
                                     for (let i = 0; i < files.length; i++) {
                                         const f = files[i];
-                                        if (f.size > 104857600) {
-                                            this.errorMessage = "Ukuran berkas \"" + f.name + "\" melebihi batas maksimal 100 MB.";
+                                        if (f.size > 52428800) {
+                                            this.errorMessage = "Ukuran berkas \"" + f.name + "\" melebihi batas maksimal 50 MB.";
                                             this.clearFile();
                                             return;
                                         }
@@ -1115,9 +1118,6 @@
                             .fi-topbar-start {
                                 display: flex !important;
                                 align-items: center !important;
-                                border-right: 1px solid rgba(226, 232, 240, 0.85) !important;
-                                padding-right: 1.25rem !important;
-                                margin-right: 0.75rem !important;
                             }
                         }
                         .fi-topbar-nav-groups {
@@ -1246,21 +1246,25 @@
                         }
                         .fi-wi-unhandled-tickets-alert {
                             height: 100% !important;
+                            min-height: 0 !important;
                             display: flex !important;
                             flex-direction: column !important;
                         }
                         .fi-wi-unhandled-tickets-alert > .fi-section {
                             height: 100% !important;
+                            min-height: 0 !important;
                             display: flex !important;
                             flex-direction: column !important;
                         }
                         .fi-wi-unhandled-tickets-alert > .fi-section > .fi-section-content-ctn {
                             flex: 1 1 0% !important;
+                            min-height: 0 !important;
                             display: flex !important;
                             flex-direction: column !important;
                         }
                         .fi-wi-unhandled-tickets-alert > .fi-section > .fi-section-content-ctn > .fi-section-content {
                             flex: 1 1 0% !important;
+                            min-height: 0 !important;
                             display: flex !important;
                             flex-direction: column !important;
                             padding: 0.75rem 1rem !important;
@@ -1356,10 +1360,10 @@
                         }
                         .bbpom-chip-pending.is-active,
                         .bbpom-chip-pending:hover {
-                            background-color: #d97706 !important;
+                            background-color: #b45309 !important;
                             color: #ffffff !important;
-                            border-color: #b45309 !important;
-                            box-shadow: 0 2px 4px rgba(217, 119, 6, 0.25) !important;
+                            border-color: #92400e !important;
+                            box-shadow: 0 2px 4px rgba(180, 83, 9, 0.25) !important;
                         }
                         .bbpom-chip-pending.is-active .chip-dot,
                         .bbpom-chip-pending:hover .chip-dot {
@@ -1414,10 +1418,10 @@
                         }
                         .bbpom-chip-selesai.is-active,
                         .bbpom-chip-selesai:hover {
-                            background-color: #059669 !important;
+                            background-color: #047857 !important;
                             color: #ffffff !important;
-                            border-color: #047857 !important;
-                            box-shadow: 0 2px 4px rgba(5, 150, 105, 0.25) !important;
+                            border-color: #065f46 !important;
+                            box-shadow: 0 2px 4px rgba(4, 120, 87, 0.25) !important;
                         }
                         .bbpom-chip-selesai.is-active .chip-dot,
                         .bbpom-chip-selesai:hover .chip-dot {
@@ -1546,60 +1550,7 @@
                             color: #f1f5f9 !important;
                         }
 
-                        /* BBPOM Primary Header Action Buttons (Hijau Gelap BPOM & Teks Putih Terang) */
-                        .bbpom-header-create-btn,
-                        .fi-page-header .fi-btn-color-primary,
-                        .fi-page-header-actions .fi-btn-color-primary,
-                        .fi-header-actions .fi-btn-color-primary,
-                        .fi-page-header a.fi-btn-color-primary,
-                        .fi-page-header button.fi-btn-color-primary {
-                            background: linear-gradient(135deg, #065f46 0%, #064e3b 60%, #022c22 100%) !important;
-                            color: #ffffff !important;
-                            border: 1px solid rgba(52, 211, 153, 0.4) !important;
-                            border-radius: 0.625rem !important;
-                            font-weight: 600 !important;
-                            font-size: 0.8125rem !important;
-                            padding: 0.5rem 1.1rem !important;
-                            box-shadow: 0 4px 12px -2px rgba(6, 78, 59, 0.4), 0 2px 4px -2px rgba(6, 78, 59, 0.2) !important;
-                            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
-                            display: inline-flex !important;
-                            align-items: center !important;
-                            gap: 0.45rem !important;
-                        }
-                        .bbpom-header-create-btn:hover,
-                        .fi-page-header .fi-btn-color-primary:hover,
-                        .fi-page-header-actions .fi-btn-color-primary:hover,
-                        .fi-header-actions .fi-btn-color-primary:hover,
-                        .fi-page-header a.fi-btn-color-primary:hover,
-                        .fi-page-header button.fi-btn-color-primary:hover {
-                            background: linear-gradient(135deg, #047857 0%, #065f46 60%, #064e3b 100%) !important;
-                            color: #ffffff !important;
-                            border-color: rgba(110, 231, 183, 0.7) !important;
-                            transform: translateY(-1px) !important;
-                            box-shadow: 0 6px 18px -2px rgba(6, 95, 70, 0.5), 0 3px 6px -2px rgba(6, 95, 70, 0.25) !important;
-                        }
-                        .bbpom-header-create-btn:active,
-                        .fi-page-header .fi-btn-color-primary:active,
-                        .fi-page-header-actions .fi-btn-color-primary:active,
-                        .fi-header-actions .fi-btn-color-primary:active,
-                        .fi-page-header a.fi-btn-color-primary:active,
-                        .fi-page-header button.fi-btn-color-primary:active {
-                            transform: translateY(0) !important;
-                            box-shadow: 0 2px 6px -1px rgba(6, 78, 59, 0.3) !important;
-                        }
-                        .bbpom-header-create-btn .fi-btn-label,
-                        .bbpom-header-create-btn .fi-btn-icon,
-                        .bbpom-header-create-btn svg,
-                        .bbpom-header-create-btn span,
-                        .fi-page-header .fi-btn-color-primary .fi-btn-label,
-                        .fi-page-header .fi-btn-color-primary .fi-btn-icon,
-                        .fi-page-header .fi-btn-color-primary svg,
-                        .fi-page-header-actions .fi-btn-color-primary .fi-btn-label,
-                        .fi-page-header-actions .fi-btn-color-primary .fi-btn-icon,
-                        .fi-page-header-actions .fi-btn-color-primary svg {
-                            color: #ffffff !important;
-                            stroke: #ffffff !important;
-                        }
+                        /* Primary/Semantic Filament v4 Button styles dikelola di komponen theme admin-button-styles */
 
                         /* Edit Ticket: Unified Master Dossier Card & Hero Gradient Theming */
                         .ticket-left-column {
@@ -2213,4 +2164,129 @@
                             color: #475569 !important;
                             border-color: #cbd5e1 !important;
                         }
+                        .bbpom-att-modal-overlay {
+                            position: fixed !important;
+                            inset: 0 !important;
+                            z-index: 999999 !important;
+                            background-color: rgba(15, 23, 42, 0.82) !important;
+                            backdrop-filter: blur(12px) !important;
+                            -webkit-backdrop-filter: blur(12px) !important;
+                            display: none;
+                            align-items: center !important;
+                            justify-content: center !important;
+                            padding: 1rem !important;
+                            overflow-y: auto !important;
+                        }
+                        .bbpom-att-modal-overlay.is-active {
+                            display: flex !important;
+                        }
+                        .bbpom-att-modal-overlay[style*="display: none"],
+                        [x-cloak] {
+                            display: none !important;
+                        }
+                        .bbpom-att-modal-dialog {
+                            position: relative !important;
+                            background-color: #ffffff !important;
+                            border-radius: 1rem !important;
+                            max-width: 56rem !important;
+                            width: 100% !important;
+                            padding: 1rem !important;
+                            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25) !important;
+                            border: 1px solid rgba(226, 232, 240, 0.9) !important;
+                            box-sizing: border-box !important;
+                        }
+                        .bbpom-att-modal-header {
+                            display: flex !important;
+                            align-items: center !important;
+                            justify-content: space-between !important;
+                            padding-bottom: 0.75rem !important;
+                            margin-bottom: 0.75rem !important;
+                            border-bottom: 1px solid #e2e8f0 !important;
+                        }
+                        .bbpom-att-modal-title {
+                            display: flex !important;
+                            align-items: center !important;
+                            gap: 0.5rem !important;
+                            font-size: 0.8125rem !important;
+                            font-weight: 700 !important;
+                            color: #0f172a !important;
+                            max-width: calc(100% - 3rem) !important;
+                            overflow: hidden !important;
+                            text-overflow: ellipsis !important;
+                            white-space: nowrap !important;
+                        }
+                        .bbpom-att-modal-title i {
+                            color: #047857 !important;
+                            font-size: 1rem !important;
+                        }
+                        .bbpom-att-modal-close {
+                            width: 2rem !important;
+                            height: 2rem !important;
+                            border-radius: 0.5rem !important;
+                            background-color: #f1f5f9 !important;
+                            color: #64748b !important;
+                            border: 1px solid #e2e8f0 !important;
+                            display: flex !important;
+                            align-items: center !important;
+                            justify-content: center !important;
+                            cursor: pointer !important;
+                            transition: all 0.15s ease !important;
+                            padding: 0 !important;
+                        }
+                        .bbpom-att-modal-close:hover {
+                            background-color: #fee2e2 !important;
+                            border-color: #fca5a5 !important;
+                            color: #b91c1c !important;
+                            transform: scale(1.05) !important;
+                        }
+                        .bbpom-att-modal-body {
+                            max-height: 75vh !important;
+                            overflow: auto !important;
+                            display: flex !important;
+                            align-items: center !important;
+                            justify-content: center !important;
+                            background-color: #f8fafc !important;
+                            border-radius: 0.75rem !important;
+                            padding: 0.75rem !important;
+                            border: 1px solid #f1f5f9 !important;
+                        }
+                        .bbpom-att-modal-img {
+                            max-height: 70vh !important;
+                            max-width: 100% !important;
+                            width: auto !important;
+                            height: auto !important;
+                            border-radius: 0.5rem !important;
+                            object-fit: contain !important;
+                            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1) !important;
+                        }
+
+                        /* Guarantee Filament Top Navigation stays strictly on 1 single line */
+                        nav.fi-topbar-nav,
+                        .fi-topbar-nav-groups,
+                        .fi-topbar-nav ul {
+                            display: flex !important;
+                            flex-wrap: nowrap !important;
+                            align-items: center !important;
+                            overflow-x: auto !important;
+                            scrollbar-width: none !important;
+                            -ms-overflow-style: none !important;
+                        }
+                        nav.fi-topbar-nav::-webkit-scrollbar,
+                        .fi-topbar-nav ul::-webkit-scrollbar {
+                            display: none !important;
+                        }
+                        .fi-topbar-nav-item,
+                        .fi-topbar-item {
+                            flex-shrink: 0 !important;
+                            white-space: nowrap !important;
+                        }
+                        .fi-topbar-item-btn,
+                        .fi-topbar-item-button,
+                        .fi-topbar-item a {
+                            white-space: nowrap !important;
+                            padding-left: 0.625rem !important;
+                            padding-right: 0.625rem !important;
+                        }
+
                     </style>
+                    <x-theme.admin-theme-styles />
