@@ -175,9 +175,51 @@ class LawangsewuSsoTest extends TestCase
         $this->assertGagal($this->openCallback());
     }
 
-    public function test_logged_in_user_opening_portal_tile_goes_to_dashboard(): void
+    public function test_portal_tile_always_asks_lawangsewu_even_when_logged_in(): void
     {
-        $this->actingAs(User::factory()->create(['role' => 'user']))->get('/auth/sso/redirect')->assertRedirect('/dashboard');
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        $location = (string) $this->get('/auth/sso/redirect')->assertRedirect()->headers->get('Location');
+        $this->assertStringStartsWith(self::BASE.'/oauth/authorize?', $location);
+    }
+
+    public function test_switching_account_replaces_previous_session(): void
+    {
+        $lama = User::factory()->create(['name' => 'Pegawai Lama', 'nip' => '199001012015011001', 'role' => 'admin']);
+        $baru = User::factory()->create(['name' => 'Pegawai Baru', 'nip' => self::NIP, 'role' => 'user']);
+        $this->fakeProfile(self::NIP);
+
+        $this->actingAs($lama)->withSession(['data_lama' => 'x']);
+        $this->openCallback()->assertRedirect('/dashboard')->assertSessionMissing('data_lama')
+            ->assertSessionHas('welcome_toast', $baru->name);
+
+        $this->assertAuthenticatedAs($baru);
+        $this->get('/dashboard')->assertOk()->assertSee($baru->name)->assertDontSee($lama->name);
+    }
+
+    public function test_same_account_keeps_session(): void
+    {
+        $user = User::factory()->create(['nip' => self::NIP, 'role' => 'user']);
+        $this->fakeProfile(self::NIP);
+
+        $this->actingAs($user)->withSession(['_token' => 'token-form']);
+        $this->openCallback()->assertRedirect('/dashboard')->assertSessionHas('_token', 'token-form');
+        $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_unregistered_account_does_not_fall_back_to_previous_user(): void
+    {
+        $this->actingAs(User::factory()->create(['nip' => '199001012015011001', 'role' => 'admin']));
+        $this->fakeProfile(self::NIP);
+        $this->assertGagal($this->openCallback());
+        $this->get('/login')->assertOk()->assertSee('NIP Anda belum terdaftar di ELITE');
+    }
+
+    public function test_forged_callback_cannot_log_out_current_user(): void
+    {
+        $user = User::factory()->create(['role' => 'user']);
+        $this->actingAs($user);
+        $this->openCallback('state=salah&code=kode')->assertSessionHasErrors('sso');
+        $this->assertAuthenticatedAs($user);
     }
 
     public function test_presence_polling_does_not_exhaust_sso_limit(): void

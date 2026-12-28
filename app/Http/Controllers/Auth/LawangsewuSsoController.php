@@ -47,35 +47,57 @@ class LawangsewuSsoController extends Controller
 
         $code = $request->query('code');
         if ($request->has('error') || ! $this->isFilled($code)) {
-            return $this->fail('Proses masuk melalui Lawangsewu dibatalkan atau ditolak.');
+            return $this->failAndLogout($request, 'Proses masuk melalui Lawangsewu dibatalkan atau ditolak.');
         }
 
         $token = $this->sso->exchangeCode($code, $verifier);
         $nip = $token === null ? null : $this->sso->fetchNip($token);
         if ($nip === null) {
-            return $this->fail('Gagal memverifikasi akun dengan server Lawangsewu. Silakan coba lagi.');
+            return $this->failAndLogout($request, 'Gagal memverifikasi akun dengan server Lawangsewu. Silakan coba lagi.');
         }
 
         // Cocokkan hanya lewat NIP, tanpa membuat akun otomatis, dan tolak NIP ganda.
         $users = User::whereRaw("REPLACE(nip, ' ', '') = ?", [$nip])->limit(2)->get();
         if ($users->isEmpty()) {
-            return $this->fail('NIP Anda belum terdaftar di ELITE. Silakan hubungi admin ELITE.');
+            return $this->failAndLogout($request, 'NIP Anda belum terdaftar di ELITE. Silakan hubungi admin ELITE.');
         }
         if ($users->count() > 1) {
             Log::warning('SSO Lawangsewu: NIP ganda di tabel users.', ['user_ids' => $users->modelKeys()]);
 
-            return $this->fail('NIP Anda terdaftar pada lebih dari satu akun. Silakan hubungi admin ELITE.');
+            return $this->failAndLogout($request, 'NIP Anda terdaftar pada lebih dari satu akun. Silakan hubungi admin ELITE.');
         }
 
-        Auth::login($users->first());
-        $request->session()->regenerate();
+        $user = $users->first();
+        // Orang yang sama: sesi dibiarkan supaya formulir di tab lain tidak kedaluwarsa.
+        if (Auth::id() !== $user->id) {
+            $this->endSession($request);
+            Auth::login($user);
+            $request->session()->regenerate();
+        }
 
-        return $redirectAfterLogin($request, $users->first());
+        return $redirectAfterLogin($request, $user);
     }
 
     private function isFilled(mixed $value): bool
     {
         return is_string($value) && $value !== '';
+    }
+
+    /** Identitas dari Lawangsewu tidak bisa dipastikan, jadi sesi pegawai sebelumnya tidak boleh diteruskan. */
+    private function failAndLogout(Request $request, string $message): RedirectResponse
+    {
+        $this->endSession($request);
+
+        return $this->fail($message);
+    }
+
+    private function endSession(Request $request): void
+    {
+        if (Auth::check()) {
+            Auth::logoutCurrentDevice();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
     }
 
     private function fail(string $message): RedirectResponse
