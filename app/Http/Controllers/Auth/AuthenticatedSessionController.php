@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Actions\Auth\RedirectAfterLogin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Models\User;
@@ -27,30 +28,13 @@ class AuthenticatedSessionController extends Controller
     /**
      * Handle an incoming authentication request.
      */
-    public function store(LoginRequest $request): RedirectResponse
+    public function store(LoginRequest $request, RedirectAfterLogin $redirectAfterLogin): RedirectResponse
     {
         $request->authenticate();
 
         $request->session()->regenerate();
 
-        $user = $request->user();
-        $userName = $user ? $user->name : '';
-
-        $request->session()->flash('welcome_toast', $userName);
-
-        if ($user && ($user->isAdmin() || $user->isKetuaTim())) {
-            if (class_exists(\Filament\Notifications\Notification::class)) {
-                \Filament\Notifications\Notification::make()
-                    ->title('Selamat Datang')
-                    ->body("Selamat datang, {$userName}!")
-                    ->success()
-                    ->send();
-            }
-
-            return redirect('/admin');
-        }
-
-        return redirect()->route('dashboard');
+        return $redirectAfterLogin($request, $request->user());
     }
 
     /**
