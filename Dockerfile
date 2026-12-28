@@ -16,9 +16,9 @@ COPY public ./public
 RUN npm run build
 
 # ==============================================================================
-# Stage 2: PHP-FPM 8.4 Application Runtime
+# Stage 2: PHP-FPM 8.5 Application Runtime
 # ==============================================================================
-FROM php:8.4-fpm-alpine
+FROM php:8.5-fpm-alpine
 
 WORKDIR /var/www/html
 
@@ -46,7 +46,6 @@ RUN apk add --no-cache \
         gmp \
         intl \
         mbstring \
-        opcache \
         pcntl \
         pdo_mysql \
         xml \
