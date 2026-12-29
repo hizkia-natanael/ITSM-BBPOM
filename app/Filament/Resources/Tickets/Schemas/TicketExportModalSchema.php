@@ -39,7 +39,7 @@ class TicketExportModalSchema
                             ->options([
                                 'all' => 'Semua Status (Seluruh Aduan)',
                                 'pending' => 'Pending (Menunggu Antrian IT)',
-                                'diproses' => 'Diproses (Sedang Ditangani Teknisi)',
+                                'diproses' => 'Diproses (Sedang Ditangani Tim TI)',
                                 'selesai' => 'Selesai (Tuntas Diperbaiki)',
                                 'ditolak' => 'Ditolak (Dibatalkan / Di Luar Wewenang)',
                             ])

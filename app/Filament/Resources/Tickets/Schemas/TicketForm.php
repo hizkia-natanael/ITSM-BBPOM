@@ -84,7 +84,7 @@ class TicketForm
                     ->options([
                         'pending' => 'Pending (Menunggu Antrian IT)',
                         'diterima' => 'Diterima (Disetujui / Terverifikasi)',
-                        'diproses' => 'Diproses (Sedang Ditangani Teknisi)',
+                        'diproses' => 'Diproses (Sedang Ditangani Tim TI)',
                         'selesai' => 'Selesai (Kendala Tuntas Diperbaiki)',
                         'ditolak' => 'Ditolak (Dibatalkan / Tidak Sesuai)',
                     ])

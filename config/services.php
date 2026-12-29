@@ -55,4 +55,12 @@ return [
         'folder_name' => env('GOOGLE_DRIVE_FOLDER_NAME', 'Backup-ELITE'),
     ],
 
+    'lawangsewu_sso' => [
+        'base_url' => env('LAWANGSEWU_SSO_BASE_URL'),
+        'client_id' => env('LAWANGSEWU_SSO_CLIENT_ID'),
+        'client_secret' => env('LAWANGSEWU_SSO_CLIENT_SECRET'),
+        'redirect_uri' => env('LAWANGSEWU_SSO_REDIRECT_URI'),
+        'timeout' => (int) env('LAWANGSEWU_SSO_TIMEOUT', 10),
+    ],
+
 ];

@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\ConfirmablePasswordController;
 use App\Http\Controllers\Auth\EmailVerificationNotificationController;
 use App\Http\Controllers\Auth\EmailVerificationPromptController;
+use App\Http\Controllers\Auth\LawangsewuSsoController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
@@ -33,6 +34,13 @@ Route::middleware('guest')->group(function () {
 
     Route::post('reset-password', [NewPasswordController::class, 'store'])
         ->name('password.store');
+});
+
+// Tanpa `guest`: sesi ELITE bisa milik pegawai sebelumnya, jadi tile portal harus selalu memeriksa identitas ke Lawangsewu.
+// Prefix "sso" memisahkan hitungan dari throttle lain (mis. polling presence) yang memakai IP kantor yang sama.
+Route::middleware('throttle:120,1,sso')->group(function () {
+    Route::get('auth/sso/redirect', [LawangsewuSsoController::class, 'redirect'])->name('sso.redirect');
+    Route::get('auth/sso/callback', [LawangsewuSsoController::class, 'callback'])->name('sso.callback');
 });
 
 Route::middleware('auth')->group(function () {

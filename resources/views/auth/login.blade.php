@@ -89,6 +89,8 @@
                     </div>
                 </form>
 
+                <x-auth.sso-login-button class="mt-4" />
+
                 <!-- WhatsApp Contact Center Action Button on Home / Login -->
                 <div class="mt-4">
                     <x-ui.whatsapp-contact-button variant="light" class="w-full py-3.5 sm:text-sm" />

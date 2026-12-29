@@ -22,3 +22,6 @@ storage/logs/*
 .phpunit.result.cache
 npm-debug.log
 yarn-error.log
+
+# Kredensial Google tidak boleh ikut ke image
+client_secret_*.json
