@@ -1,5 +1,5 @@
 <a 
-    href="https://simpel.bbpomsemarang.id/" 
+    href="https://simpel.bbpomsemarang.id/auth/sso/redirect" 
     target="_blank" 
     rel="noopener noreferrer"
     x-show="isHardwareMatch()"
